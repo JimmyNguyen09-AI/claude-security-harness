@@ -1,0 +1,43 @@
+name: Claude Security Harness
+description: Run the deterministic audit on an already checked-out Git worktree.
+inputs:
+  repository-path:
+    description: Path to the checked-out Git worktree.
+    default: .
+  scope:
+    description: Source selection. Use full or diff for a pull request.
+    default: full
+  base:
+    description: Optional local Git ref for diff scope.
+    default: ""
+  fail-on:
+    description: Lowest severity that fails the check.
+    default: high
+outputs:
+  sarif:
+    description: Absolute path to the redacted SARIF report.
+    value: ${{ steps.scan.outputs.sarif }}
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        HARNESS_ACTION_DIR: ${{ github.action_path }}
+        HARNESS_REPO: ${{ inputs.repository-path }}
+        HARNESS_SCOPE: ${{ inputs.scope }}
+        HARNESS_BASE: ${{ inputs.base }}
+        HARNESS_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        if [[ "$HARNESS_SCOPE" == diff && -z "$HARNESS_BASE" ]]; then
+          echo "::error::scope 'diff' needs 'base'. Without it a clean pull request checkout selects no files."
+          exit 2
+        fi
+        report_dir="$(mktemp -d "$RUNNER_TEMP/security-harness-XXXXXX")"
+        report="$report_dir/results.sarif"
+        printf 'sarif=%s\n' "$report" >> "$GITHUB_OUTPUT"
+        args=(--repo="$HARNESS_REPO" --scope="$HARNESS_SCOPE" --format=sarif --fail-on="$HARNESS_FAIL_ON")
+        if [[ -n "$HARNESS_BASE" ]]; then
+          args+=(--base="$HARNESS_BASE")
+        fi
+        python3 -I -B "$HARNESS_ACTION_DIR/plugin/scripts/audit.py" scan "${args[@]}" > "$report"

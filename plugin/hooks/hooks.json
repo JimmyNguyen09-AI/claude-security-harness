@@ -1,0 +1,32 @@
+{
+  "description": "Check direct file operations and known credential formats before processing.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["-I", "-B", "${CLAUDE_PLUGIN_ROOT}/scripts/guard.py", "PreToolUse"],
+            "timeout": 5,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["-I", "-B", "${CLAUDE_PLUGIN_ROOT}/scripts/guard.py", "UserPromptSubmit"],
+            "timeout": 5,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

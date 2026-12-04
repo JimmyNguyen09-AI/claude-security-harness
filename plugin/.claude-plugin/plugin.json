@@ -1,0 +1,22 @@
+{
+  "name": "security-harness",
+  "version": "0.1.0",
+  "description": "Local security checks, credential guardrails, and evidence-based Claude Code audit skills.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "security",
+    "audit",
+    "privacy",
+    "secrets",
+    "authorization"
+  ],
+  "author": {
+    "name": "Claude Security Harness maintainers"
+  },
+  "engines": {
+    "claude-code": ">=2.1.332"
+  },
+  "network": {
+    "hosts": []
+  }
+}

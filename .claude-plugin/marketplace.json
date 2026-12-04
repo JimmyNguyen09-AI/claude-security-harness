@@ -1,0 +1,14 @@
+{
+  "name": "claude-security-harness",
+  "owner": {
+    "name": "Claude Security Harness maintainers"
+  },
+  "plugins": [
+    {
+      "name": "security-harness",
+      "source": "./plugin",
+      "description": "Defensive source review and local credential guardrails."
+    }
+  ],
+  "description": "Defensive source audits and local credential guardrails for Claude Code."
+}
