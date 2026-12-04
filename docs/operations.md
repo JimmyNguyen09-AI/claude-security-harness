@@ -19,12 +19,12 @@ For history review after a leak, use Gitleaks to scan Git history from a restric
 
 Use the composite action pinned to a full commit SHA after publishing this repository. The runner needs Python 3.11+ and Git 2.36+. Review from a normal `pull_request` workflow with `contents: read`, use checkout with credential persistence disabled, and avoid secrets in a job scanning untrusted source. For diff scope, fetch the history needed to resolve the merge base. The action refuses `scope: diff` without `base`, because a clean checkout would otherwise select no files and pass. [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
 
-Add this step after checkout, replacing the owner, repository and commit placeholder:
+Add this step after checkout, replacing the commit placeholder with a reviewed full SHA:
 
 ```yaml
 - name: Audit changed source
   id: security
-  uses: OWNER/claude-security-harness@FULL_COMMIT_SHA
+  uses: JimmyNguyen09-AI/claude-security-harness@FULL_COMMIT_SHA
   with:
     scope: diff
     base: ${{ github.event.pull_request.base.sha }}
@@ -37,7 +37,7 @@ Local pre-commit integration can call the CLI with `--scope staged --fail-on hig
 
 ## Publish a release
 
-Run the tests and both plugin validators documented in [CONTRIBUTING.md](../CONTRIBUTING.md). Review the Git tree before publishing, enable private vulnerability reporting, and tag the audited commit. Keep the changelog, CLI version and plugin manifest version in sync. After publishing, users can use `claude plugin marketplace add OWNER/claude-security-harness` and then `claude plugin install security-harness@claude-security-harness`.
+Run the tests and both plugin validators documented in [CONTRIBUTING.md](../CONTRIBUTING.md). Review the Git tree before publishing, enable private vulnerability reporting, and tag the audited commit. Keep the changelog, CLI version and plugin manifest version in sync. After publishing, users can use `claude plugin marketplace add JimmyNguyen09-AI/claude-security-harness` and then `claude plugin install security-harness@claude-security-harness`.
 
 ## Design references
 
